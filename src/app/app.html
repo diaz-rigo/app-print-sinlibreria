@@ -1,4 +1,89 @@
-  <input [(ngModel)]="printer" placeholder="Printer name (ej: POS-80)" />
-    <textarea [(ngModel)]="text" rows="6"></textarea>
-    <button (click)="send()">Enviar impresión</button>
-    <pre>{{response | json}}</pre>
+<!-- app.html -->
+<div class="container">
+  <h1>Sistema de Impresión Profesional</h1>
+  
+  <div class="print-form">
+    <div class="form-group">
+      <label>Impresora:</label>
+      <input [(ngModel)]="printer" placeholder="Nombre de impresora (ej: POS-80)" class="form-control" />
+    </div>
+
+    <div class="form-group">
+      <label>Contenido:</label>
+      <textarea [(ngModel)]="text" rows="8" class="form-control"></textarea>
+    </div>
+
+    <div class="settings-toggle">
+      <label>
+        <input type="checkbox" [(ngModel)]="advancedSettings" />
+        Configuración avanzada
+      </label>
+    </div>
+
+    <div *ngIf="advancedSettings" class="advanced-settings">
+      <div class="row">
+        <div class="col">
+          <label>Tipo de impresión:</label>
+          <select [(ngModel)]="printType" class="form-control">
+            <option value="text">Texto simple</option>
+            <option value="escpos">Thermal (ESC/POS)</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Ancho de página:</label>
+          <input type="number" [(ngModel)]="pageWidth" class="form-control" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label>Tamaño de fuente:</label>
+          <select [(ngModel)]="fontSize" class="form-control">
+            <option value="1">Pequeña</option>
+            <option value="2">Normal</option>
+            <option value="3">Grande</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Alineación:</label>
+          <select [(ngModel)]="alignment" class="form-control">
+            <option value="left">Izquierda</option>
+            <option value="center">Centro</option>
+            <option value="right">Derecha</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label>
+            <input type="checkbox" [(ngModel)]="bold" />
+            Texto en negrita
+          </label>
+        </div>
+        <div class="col">
+          <label>Corte de papel:</label>
+          <select [(ngModel)]="cutType" class="form-control">
+            <option value="full">Corte completo</option>
+            <option value="partial">Corte parcial</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Líneas de avance:</label>
+          <input type="number" [(ngModel)]="feedLines" class="form-control" />
+        </div>
+      </div>
+    </div>
+
+    <div class="action-buttons">
+      <button (click)="send()" class="btn btn-primary">Enviar impresión</button>
+      <button (click)="printReceipt()" class="btn btn-secondary">Recibo de ejemplo</button>
+      <button (click)="printLabel()" class="btn btn-secondary">Etiqueta de ejemplo</button>
+    </div>
+  </div>
+
+  <div *ngIf="response" class="response">
+    <h3>Respuesta:</h3>
+    <pre>{{ response | json }}</pre>
+  </div>
+</div>

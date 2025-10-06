@@ -1,116 +1,89 @@
-/* src/app/components/print-component/print-component.component.css - ACTUALIZADO */
-.print-container {
+/* app.css */
+.container {
   max-width: 800px;
   margin: 0 auto;
   padding: 20px;
   font-family: Arial, sans-serif;
 }
 
-.connection-status {
-  padding: 15px;
-  border-radius: 5px;
+.print-form {
+  background: #f5f5f5;
+  padding: 20px;
+  border-radius: 8px;
   margin-bottom: 20px;
 }
 
-.connection-status.connected {
-  border: 2px solid #28a745;
-  background-color: #f0fff4;
-}
-
-.connection-status.disconnected {
-  border: 2px solid #dc3545;
-  background-color: #fff0f0;
-}
-
-.status-indicator {
-  display: flex;
-  align-items: center;
-  font-weight: bold;
-  margin-bottom: 10px;
-}
-
-.status-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin-right: 10px;
-}
-
-.connected .status-dot {
-  background-color: #28a745;
-}
-
-.disconnected .status-dot {
-  background-color: #dc3545;
-}
-
-.installation-guide {
-  background: white;
-  padding: 15px;
-  border-radius: 5px;
-  margin-top: 10px;
-}
-
-.installation-guide ol {
-  margin: 10px 0;
-  padding-left: 20px;
-}
-
-.installation-guide li {
-  margin-bottom: 5px;
-}
-
-.btn-retry {
-  background-color: #ffc107;
-  color: #000;
-  border: none;
-  padding: 10px 15px;
-  border-radius: 4px;
-  cursor: pointer;
-  margin-top: 10px;
-}
-
-.btn-retry:hover {
-  background-color: #e0a800;
-}
-
-/* Estilos existentes mejorados */
-.printer-selection, .print-actions {
-  margin-bottom: 20px;
-  padding: 15px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  background-color: #f9f9f9;
-}
-
-.action-group {
+.form-group {
   margin-bottom: 15px;
 }
 
-.form-select, .form-input {
+.form-control {
   width: 100%;
-  padding: 8px;
-  margin-bottom: 10px;
-  border: 1px solid #ccc;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
   border-radius: 4px;
+  font-size: 14px;
+}
+
+.settings-toggle {
+  margin: 15px 0;
+  padding: 10px;
+  background: #e9ecef;
+  border-radius: 4px;
+}
+
+.advanced-settings {
+  background: white;
+  padding: 15px;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  margin-top: 10px;
+}
+
+.row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.col {
+  flex: 1;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
 }
 
 .btn {
-  padding: 10px 15px;
+  padding: 10px 20px;
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  margin-right: 10px;
+  font-size: 14px;
 }
 
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.btn-primary {
+  background: #007bff;
+  color: white;
 }
 
-.status-info {
+.btn-secondary {
+  background: #6c757d;
+  color: white;
+}
+
+.response {
+  background: #f8f9fa;
   padding: 15px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  background-color: #f0f8ff;
+  border-radius: 4px;
+  border-left: 4px solid #007bff;
+}
+
+pre {
+  background: white;
+  padding: 10px;
+  border-radius: 4px;
+  overflow-x: auto;
 }
