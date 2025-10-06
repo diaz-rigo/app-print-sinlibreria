@@ -5,7 +5,7 @@ import { Injectable } from '@angular/core';
 export class PrintService {
 
   private server = 'https://agent-3ge0.onrender.com';
-  private apiKey = 'secret-api-key'; // ⚠️ IMPORTANTE: Este debe ser el mismo que en tu servidor
+  private apiKey = 'secret-api-key'; 
 
   constructor(private http: HttpClient){}
 
