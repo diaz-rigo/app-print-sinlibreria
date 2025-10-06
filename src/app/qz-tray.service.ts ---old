@@ -1,0 +1,206 @@
+// src/app/services/qz-tray.service.ts
+import { Injectable } from '@angular/core';
+import * as qz from 'qz-tray';
+// import { sha256 } from 'js-sha256';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class QzTrayService {
+  private isConnected: boolean = false;
+
+  constructor() {
+    this.initializeQZ();
+  }
+
+  /**
+   * Inicializa la conexión con QZ Tray
+   */
+  async initializeQZ(): Promise<void> {
+    try {
+      // Configurar QZ Tray
+      qz.api.setPromiseType(resolve => new Promise(resolve));
+      
+      // Conectar con QZ Tray
+      if (!this.isConnected) {
+        await qz.websocket.connect()
+          .then(() => {
+            this.isConnected = true;
+            console.log('QZ Tray conectado exitosamente');
+          })
+          .catch(error => {
+            console.error('Error conectando con QZ Tray:', error);
+            throw error;
+          });
+      }
+    } catch (error) {
+      console.error('Error inicializando QZ Tray:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Obtiene la lista de impresoras disponibles
+   */
+  async getPrinters(): Promise<string[]> {
+    try {
+      await this.ensureConnection();
+      const printers = await qz.printers.find();
+      return Array.isArray(printers) ? printers : [printers];
+    } catch (error) {
+      console.error('Error obteniendo impresoras:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Envía datos a la impresora
+   */
+  async print(printerName: string, data: any[]): Promise<void> {
+    try {
+      await this.ensureConnection();
+
+      const config = qz.configs.create(printerName, {
+        colorType: 'color' as any,
+        density: 100,
+        duplex: false,
+        interpolation: 'bicubic',
+        jobName: 'Angular_Print_Job',
+        orientation: 'portrait',
+        paperThickness: 0.0,
+        printerTray: null,
+        rotation: 0,
+        scaleContent: true,
+        size: null,
+        units: 'in',
+        perSpool: 1
+      });
+
+      await qz.print(config, data);
+      console.log('Impresión enviada exitosamente');
+    } catch (error) {
+      console.error('Error en la impresión:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Imprime texto simple
+   */
+  async printText(printerName: string, text: string): Promise<void> {
+    const data = [
+      '\x1B\x40', // Reset printer
+      text,
+      '\x0A\x0A\x0A\x0A', // Múltiples line feeds
+      '\x1B\x69' // Cut paper (si la impresora lo soporta)
+    ];
+    
+    return await this.print(printerName, data);
+  }
+
+  /**
+   * Imprime un ticket con formato
+   */
+  async printReceipt(printerName: string, receiptData: any): Promise<void> {
+    const { header, items, footer } = receiptData;
+    
+    const data = [
+      '\x1B\x40', // Reset
+      '\x1B\x61\x01', // Centrar texto
+      `=== ${header.title} ===\n\n`,
+      '\x1B\x61\x00', // Alinear izquierda
+      `Fecha: ${header.date}\n`,
+      `Cajero: ${header.cashier}\n`,
+      `Ticket: ${header.ticketNumber}\n`,
+      '--------------------------------\n',
+      'Producto          Cant  Precio\n',
+      '--------------------------------\n'
+    ];
+
+    // Agregar items
+    items.forEach((item: any) => {
+      data.push(
+        `${item.name.substring(0, 16).padEnd(16)} ${item.quantity.toString().padStart(3)} $${item.price.toFixed(2)}\n`
+      );
+    });
+
+    // Agregar totales
+    data.push(
+      '--------------------------------\n',
+      `Subtotal: $${footer.subtotal.toFixed(2)}\n`,
+      `IVA: $${footer.tax.toFixed(2)}\n`,
+      `TOTAL: $${footer.total.toFixed(2)}\n\n`,
+      '\x1B\x61\x01', // Centrar
+      '¡Gracias por su compra!\n',
+      '\x1B\x61\x00', // Alinear izquierda
+      '\x0A\x0A\x0A', // Avanzar papel
+      '\x1B\x69' // Cortar papel
+    );
+
+    return await this.print(printerName, data);
+  }
+
+  /**
+   * Imprime una imagen
+   */
+  async printImage(printerName: string, imageUrl: string): Promise<void> {
+    try {
+      const imageData = await this.loadImageData(imageUrl);
+      const data = [
+        '\x1B\x40', // Reset
+        { type: 'image', data: imageData, options: { width: 300 } },
+        '\x0A\x0A\x0A',
+        '\x1B\x69'
+      ];
+      
+      return await this.print(printerName, data);
+    } catch (error) {
+      console.error('Error imprimiendo imagen:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Carga datos de imagen para impresión
+   */
+  private async loadImageData(imageUrl: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'Anonymous';
+      
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = img.width;
+        canvas.height = img.height;
+        
+        ctx?.drawImage(img, 0, 0);
+        const imageData = canvas.toDataURL('image/png');
+        resolve(imageData);
+      };
+      
+      img.onerror = reject;
+      img.src = imageUrl;
+    });
+  }
+
+  /**
+   * Verifica y establece conexión si es necesario
+   */
+  private async ensureConnection(): Promise<void> {
+    if (!this.isConnected) {
+      await this.initializeQZ();
+    }
+  }
+
+  /**
+   * Cierra la conexión con QZ Tray
+   */
+  async disconnect(): Promise<void> {
+    if (this.isConnected) {
+      await qz.websocket.disconnect();
+      this.isConnected = false;
+    }
+  }
+}
